@@ -1,6 +1,7 @@
-# Local data and secrets
+# Local data, backups, and secrets
 openclaw_data/
 .env
+backup_openclaw_data_*.tar.gz
 
 # Docker logs
 *.log

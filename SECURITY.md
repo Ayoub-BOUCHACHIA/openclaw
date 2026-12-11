@@ -1,23 +1,24 @@
 # Security Policy
 
-OpenClaw is a powerful tool with extensive capabilities. When exposing it to a network, security is paramount.
+OpenClaw can execute commands and control a browser depending on the active profile. Follow these guidelines whenever deploying or exposing an instance.
 
 ## Core Guidelines
 
-1. **Never Expose Port 18789 Directly**: The dashboard and gateway are unauthenticated by default in this setup. Exposing this port to the public internet without a secure tunnel or reverse proxy is a major security risk.
-2. **Use HTTPS Tunnels**: For remote access, we recommend using [Cloudflare Tunnel](https://www.cloudflare.com/products/tunnel/) or [Localtonet]. Always ensure the connection is encrypted.
-3. **API Key Security**: Keep your `.env` file secure. Never commit it to a repository.
-4. **Permissions**: The `openclaw_data` directory contains sensitive configuration and session data. Ensure its permissions are restrictive (`700` or `755`).
+1. **Never Expose Port 18789 Directly**: The local development compose file (`docker-compose.yml`) bypasses authentication by default. Never expose port `18789` or `18791` directly to the public internet.
+2. **Use Encrypted Tunnels or a Reverse Proxy**: For remote access, place OpenClaw behind [Cloudflare Tunnel](https://www.cloudflare.com/products/tunnel/) or a TLS-terminating reverse proxy (such as Caddy, Nginx, or Traefik) and deploy with `docker-compose.remote.yml`.
+3. **Protect Secrets**: Store API keys and `OPENCLAW_GATEWAY_TOKEN` only in `.env`, which is excluded by `.gitignore`. Never commit credentials to version control.
+4. **Restrict Data Permissions**: The `openclaw_data/` directory stores configuration and session state. Restrict host permissions (`chmod 700 openclaw_data`).
 
-## Production vs Development
+## Development vs. Production Posture
 
-| Feature | Development (Host Mode) | Production (Remote/Tunnel) |
-|---------|-------------------------|---------------------------|
-| **Network** | `network_mode: host` | `bridge` (Explicit ports) |
-| **SSL** | Bypassed (NODE_TLS...) | Mandatory (Via Tunnel/Proxy) |
-| **Auth** | Bypass (Optional) | Required |
-| **Access** | `localhost` only | Encrypted Tunnel |
+| Control | Development (`docker-compose.yml`) | Production (`docker-compose.remote.yml`) |
+|---------|------------------------------------|------------------------------------------|
+| Network | `host` | `bridge` (explicit port bindings) |
+| TLS | Localhost only | Mandatory via tunnel or reverse proxy |
+| Authentication | Optional (`OPENCLAW_BYPASS_AUTH=true`) | Mandatory (`OPENCLAW_BYPASS_AUTH=false` + token) |
+| Exposure | `localhost` only | Encrypted tunnel or authenticated proxy |
 
 ## Reporting a Vulnerability
 
-If you find a security issue in this *deployment setup*, please open an issue on the repository. For vulnerabilities in the *OpenClaw application* itself, refer to the [official OpenClaw repository](https://github.com/openclaw/gateway-server).
+- **Deployment configuration issues**: Open an issue on this repository with reproduction details.
+- **OpenClaw application vulnerabilities**: Report directly to the upstream [OpenClaw repository](https://github.com/openclaw/gateway-server).

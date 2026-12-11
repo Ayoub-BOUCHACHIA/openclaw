@@ -1,26 +1,22 @@
-# Contributing to OpenClaw Docker Setup
+# Contributing
 
-We welcome contributions to improve this deployment setup!
+Contributions to improve this OpenClaw Docker deployment are welcome.
 
-## How to Contribute
+## Ways to Contribute
 
-1. **Bug Reports & Features**: Open an issue to discuss your ideas.
-2. **Configuration Profiles**: If you have an optimized `openclaw.json` for a specific use case, submit a PR with a new template file (e.g., `openclaw.json.mypattern.template`).
-3. **Documentation**: Help us improve the README or guides.
+- **Bug Reports and Improvements**: Open an issue describing the problem, expected behavior, and environment details.
+- **Configuration Profiles**: Submit a pull request adding a new sanitized JSON profile under `profiles/` (for example, `profiles/<name>.json`) and document it in `docs/configuration.md` and `README.md`.
+- **Documentation**: Clarify setup steps, troubleshooting notes, or deployment guides under `docs/`.
 
 ## Pull Request Process
 
-1. Fork the repository.
-2. Create a feature branch.
-3. Test your changes locally using `make run` and `make logs-live`.
-4. Ensure your configuration changes are sanitized (no API keys).
-5. Submit your PR!
-
-## Development Setup
-
-- Clone the repo.
-- Run `make setup`.
-- Use `make run` to start the default dev environment.
-- Use `make shell` to inspect the container.
-
-Thank you for helping us make OpenClaw easier to deploy!
+1. Fork the repository and create a feature branch from `main`.
+2. Verify your changes locally:
+   ```bash
+   make setup
+   make run
+   make logs-live
+   ```
+3. Ensure no secrets, API keys, `.env` files, or `openclaw_data/` contents are included in your commits.
+4. Update relevant documentation if you add or modify profiles, environment variables, or `Makefile` targets.
+5. Open a pull request with a clear summary of your changes.

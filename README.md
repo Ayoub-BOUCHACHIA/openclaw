@@ -1,90 +1,103 @@
-# OpenClaw Docker Setup 🚀
+# OpenClaw Docker Setup
 
-Optimized Docker deployment for [OpenClaw](https://github.com/openclaw/gateway-server) with Moonshot AI (Kimi) support. Ideal for local development, web automation, and remote-safe access.
+Production-ready Docker deployment configuration for [OpenClaw](https://github.com/openclaw/gateway-server), supporting Moonshot AI (Kimi), OpenRouter, and Google AI Studio models. Designed for local development, browser automation, and hardened remote deployments.
 
----
+## Repository Structure
 
-## 🏗️ Architecture & Services
+```text
+.
+├── docs/
+│   ├── architecture.md         # Services, ports, persistence, and networking
+│   ├── configuration.md        # Environment variables and profile reference
+│   └── remote-deployment.md    # Hardened remote setup, tunnels, and maintenance
+├── profiles/
+│   ├── default.json            # Default profile installed by make setup
+│   ├── gemini.json             # Free-tier OpenRouter fallback configuration
+│   ├── kimi-browser.json       # Browser automation and web research profile
+│   ├── kimi-chat.json          # General-purpose chat profile
+│   ├── kimi-dev.json           # Full development and debugging profile
+│   └── openrouter.json         # OpenRouter multi-model profile
+├── .env.template               # Environment variable template
+├── docker-compose.yml          # Local development stack (host network)
+├── docker-compose.remote.yml   # Remote/production stack (bridge network, auth enabled)
+├── Makefile                    # Common operational commands
+├── CONTRIBUTING.md             # Contribution guidelines
+└── SECURITY.md                 # Security policy and hardening guidelines
+```
 
-OpenClaw operates with several key services exposed on your host:
+## Prerequisites
 
-- **Dashboard / Control UI (Port 18789)**: The main interface for chat and agent management.
-- **CDP Relay / Browser Control (Port 18791)**: The interface for agents to pilot the underlying browser.
-- **Gateway (WebSocket)**: Handles core agent communication and skill execution.
+- Docker Engine 24+ and Docker Compose v2
+- `make` (optional, for shortcut commands)
+- An API key for at least one supported provider (Moonshot AI, OpenRouter, or Google AI Studio)
 
----
+## Quick Start
 
-## 🚀 Quick Start
-
-1. **Clone & Setup:**
+1. Clone the repository and initialize local configuration:
    ```bash
-   git clone https://github.com/Ayoub-BOUCHACHIA/openclaw
+   git clone https://github.com/Ayoub-BOUCHACHIA/openclaw.git
    cd openclaw
    make setup
    ```
-2. **Configure:** Edit `.env` and add your `MOONSHOT_API_KEY`.
-3. **Run:** `make run`
-4. **Access:** [http://localhost:18789](http://localhost:18789)
+2. Edit `.env` and add your provider API key (for example, `MOONSHOT_API_KEY`).
+3. Start OpenClaw in local development mode:
+   ```bash
+   make run
+   ```
+4. Open the Control UI at [http://localhost:18789](http://localhost:18789).
 
----
+## Configuration Profiles
 
-## 🛠️ Specialized Configuration Profiles
+Pre-configured profiles live in [`profiles/`](profiles/). Switch profiles at any time and restart the container:
 
-We provide pre-optimized templates for different use cases. To use one, copy it to `openclaw_data/openclaw.json`:
+```bash
+make use-profile PROFILE=kimi-chat
+make restart
+```
 
-| Profile | File | Description |
-|---------|------|-------------|
-| **Dev / Debug** | `openclaw.json.kimi-dev.template` | Full power, native command execution enabled (Kimi). |
-| **Chat Assistant** | `openclaw.json.kimi-chat.template` | Safe, general-purpose chat focus (Kimi). |
-| **Browser Runner** | `openclaw.json.kimi-browser.template` | Optimized for web research (Kimi). |
-| **OpenRouter** | `openclaw.json.openrouter.template` | Multi-model support via OpenRouter (Gemini, etc.). |
-| **Gemini (Free)** | `openclaw.json.gemini.template` | Cost-free testing using Google AI Studio. |
+| Profile | File | Intended Use |
+|---------|------|--------------|
+| `default` | `profiles/default.json` | Standard Kimi k2.5 setup installed by `make setup`. |
+| `kimi-dev` | `profiles/kimi-dev.json` | Local development with native commands and skills enabled. |
+| `kimi-chat` | `profiles/kimi-chat.json` | General-purpose assistant with native commands disabled. |
+| `kimi-browser` | `profiles/kimi-browser.json` | Automated web research and browser control. |
+| `openrouter` | `profiles/openrouter.json` | Multi-model routing via OpenRouter. |
+| `gemini` | `profiles/gemini.json` | Free-tier OpenRouter fallback chain. |
 
----
+See [docs/configuration.md](docs/configuration.md) for full environment variable and profile details.
 
-## 💡 Use Cases
+## Development vs. Remote Deployment
 
-### 1. General-Purpose Assistant (Kimi k2.5)
-- **Goal**: A fast, reliable personal chat assistant.
-- **Steps**: Lancer `make run`, copier `kimi-chat` template, and start chatting.
-- **Try it**: "Aide-moi à organiser ma journée" or "Explique-moi la relativité".
-
-### 2. Automated Web Research Agent
-- **Goal**: An agent that browses the web to find specific information.
-- **Steps**: Lancer `make run`, copier `kimi-browser` template.
-- **Try it**: "Trouve les 5 derniers articles sur l'IA générative et fais-moi un résumé".
-
----
-
-## 🛡️ Security: Dev vs Production
-
-| Feature | Development (Host Mode) | Production (Remote/Safe) |
-|---------|-------------------------|--------------------------|
-| **Deployment** | `make run` | `make run-remote` |
-| **Network** | `network_mode: host` | `bridge` |
-| **SSL** | Insecure (Bypassed) | **Secure (Mandatory)** |
-| **Auth** | Bypassed | **Enabled** |
+| Aspect | Development (`make run`) | Remote / Production (`make run-remote`) |
+|--------|--------------------------|-----------------------------------------|
+| Compose File | `docker-compose.yml` | `docker-compose.remote.yml` |
+| Network Mode | `host` | `bridge` (explicit ports `18789`, `18791`) |
+| Authentication | Bypassed by default | Mandatory (`OPENCLAW_GATEWAY_TOKEN`) |
+| Transport Security | Localhost only | Encrypted tunnel or TLS reverse proxy |
 
 > [!CAUTION]
-> **Safety First**: Never expose port 18789 directly to the internet. We recommend using a **Cloudflare Tunnel** or **Localtonet** for secure remote access.
+> Never expose port `18789` directly to the public internet. Use an encrypted tunnel (such as Cloudflare Tunnel) or a TLS-terminating reverse proxy for remote access. See [docs/remote-deployment.md](docs/remote-deployment.md) and [SECURITY.md](SECURITY.md).
 
----
+## Makefile Commands
 
-## ⌨️ Makefile Shortcuts
+Run `make help` to list all available targets:
 
-- `make setup`: Initialize environment and data folders.
-- `make run`: Run in development (host) mode.
-- `make run-remote`: Run in bridge (port-mapping) mode.
-- `make shell`: Open a bash shell inside the container.
-- `make backup`: Create a timestamped backup of your data.
-- `make update`: Pull latest images and restart.
+- `make setup` — Initialize `.env` and `openclaw_data/openclaw.json`
+- `make run` — Start the local development stack
+- `make run-remote` — Start the remote/production stack
+- `make stop` — Stop and remove running containers
+- `make restart` — Restart running containers
+- `make use-profile PROFILE=<name>` — Copy a profile from `profiles/` into `openclaw_data/openclaw.json`
+- `make logs` / `make logs-live` — Stream container logs
+- `make shell` — Open a bash shell inside the running container
+- `make backup` — Create a timestamped `.tar.gz` archive of `openclaw_data/`
+- `make update` — Pull the latest image and recreate the container
+- `make clean` — Stop containers and remove `openclaw_data/`
 
----
+## Documentation
 
-## 🤝 Contributing
-
-Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) for more details.
-
----
-
-_Created with ❤️ for the OpenClaw community._
+- [Architecture](docs/architecture.md)
+- [Configuration Guide](docs/configuration.md)
+- [Remote and Production Deployment](docs/remote-deployment.md)
+- [Security Policy](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
