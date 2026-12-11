@@ -21,4 +21,4 @@ OpenClaw can execute commands and control a browser depending on the active prof
 ## Reporting a Vulnerability
 
 - **Deployment configuration issues**: Open an issue on this repository with reproduction details.
-- **OpenClaw application vulnerabilities**: Report directly to the upstream [OpenClaw repository](https://github.com/openclaw/gateway-server).
+- **OpenClaw application vulnerabilities**: Report directly to the upstream [OpenClaw repository](https://github.com/openclaw/openclaw).

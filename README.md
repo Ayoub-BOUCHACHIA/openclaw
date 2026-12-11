@@ -1,6 +1,24 @@
 # OpenClaw Docker Setup
 
-Production-ready Docker deployment configuration for [OpenClaw](https://github.com/openclaw/gateway-server), supporting Moonshot AI (Kimi), OpenRouter, and Google AI Studio models. Designed for local development, browser automation, and hardened remote deployments.
+<p align="left">
+  <a href="https://github.com/openclaw/openclaw">
+    <img src="https://img.shields.io/badge/OpenClaw-Official-111827?style=for-the-badge&logo=github&logoColor=white" alt="OpenClaw" />
+  </a>
+  <a href="https://www.docker.com/">
+    <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+  </a>
+  <a href="https://platform.moonshot.ai/">
+    <img src="https://img.shields.io/badge/Moonshot_AI-Kimi_k2.5-0F172A?style=for-the-badge" alt="Moonshot AI Kimi" />
+  </a>
+  <a href="https://openrouter.ai/">
+    <img src="https://img.shields.io/badge/OpenRouter-Multi--Model-6366F1?style=for-the-badge" alt="OpenRouter" />
+  </a>
+  <a href="https://ai.google.dev/">
+    <img src="https://img.shields.io/badge/Google-Gemini-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Google Gemini" />
+  </a>
+</p>
+
+Production-ready Docker deployment configuration for [OpenClaw](https://github.com/openclaw/openclaw), supporting Moonshot AI (Kimi), OpenRouter, and Google AI Studio models. Designed for local development, browser automation, and hardened remote deployments.
 
 ## Repository Structure
 
